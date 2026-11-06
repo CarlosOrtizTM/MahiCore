@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import Navbar from "@/components/navbar";
+import Pagina from "@/components/pagina";
 import { prisma } from "@/lib/db";
 import { requirePageSession } from "@/lib/guard";
 import UsuariosTable from "./usuarios-table";
@@ -16,9 +16,7 @@ export default async function UsuariosPage() {
   });
 
   return (
-    <main className="min-h-screen bg-mahiLight">
-      <Navbar />
-      <div className="p-8">
+    <Pagina>
         <UsuariosTable
           yoId={user.id}
           usuarios={usuarios.map((u) => ({
@@ -26,7 +24,6 @@ export default async function UsuariosPage() {
             bloqueado: !!u.bloqueadoHasta && u.bloqueadoHasta > new Date(),
           }))}
         />
-      </div>
-    </main>
+    </Pagina>
   );
 }

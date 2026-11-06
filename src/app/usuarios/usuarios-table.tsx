@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Modal, { BotonesModal, estiloInput, estiloLabel } from "@/components/modal";
+import Modal, { BotonesModal } from "@/components/modal";
+import { IconoMas, PageHeader, Pildora, btn, card, cx, fila, input, label, td, th } from "@/components/ui";
 
 type Rol = "lector" | "editor" | "administrador";
 type Usuario = {
@@ -15,8 +16,6 @@ type Usuario = {
 };
 
 const ROLES: Rol[] = ["lector", "editor", "administrador"];
-const th = "px-4 py-3 font-mono text-xs uppercase text-mahiDark";
-const td = "px-4 py-3 font-mono text-sm";
 
 export default function UsuariosTable({ usuarios, yoId }: { usuarios: Usuario[]; yoId: string }) {
   const router = useRouter();
@@ -51,6 +50,7 @@ export default function UsuariosTable({ usuarios, yoId }: { usuarios: Usuario[];
       return;
     }
     setNuevo(false);
+    setCopiado(false);
     setCredencial({ username: data.usuario.username, password: data.passwordTemporal });
     router.refresh();
   }
@@ -83,108 +83,104 @@ export default function UsuariosTable({ usuarios, yoId }: { usuarios: Usuario[];
 
   return (
     <>
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="font-mono text-2xl font-bold uppercase text-mahiDark">Usuarios</h1>
-        <button
-          onClick={() => { setError(null); setNuevo(true); }}
-          className="rounded-md bg-mahiBlue px-4 py-2 font-mono text-sm font-bold text-mahiWhite shadow-lg shadow-mahiBlue/30 hover:bg-mahiDark"
-        >
-          + Nuevo usuario
+      <PageHeader titulo="Usuarios" descripcion="Quién puede entrar a MahiCore y qué puede hacer.">
+        <button onClick={() => { setError(null); setNuevo(true); }} className={btn.primary}>
+          <IconoMas /> Nuevo usuario
         </button>
-      </div>
+      </PageHeader>
 
-      <div className="overflow-x-auto rounded-md bg-mahiWhite p-6 shadow-lg shadow-mahiDark/30">
-        <table className="w-full text-left">
-          <thead className="border-b-2 border-mahiDark">
-            <tr>
-              <th className={th}>Usuario</th>
-              <th className={th}>Rol</th>
-              <th className={th}>Estado</th>
-              <th className={th}>Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            {usuarios.map((u) => {
-              const soyYo = u.id === yoId;
-              return (
-                <tr key={u.id} className="border-b border-mahiLight">
-                  <td className={td}>
-                    {u.username} {soyYo && <span className="text-mahiDark/50">(tú)</span>}
-                  </td>
-                  <td className={td}>
-                    <select
-                      value={u.role}
-                      disabled={soyYo}
-                      onChange={(e) => cambiarRol(u, e.target.value)}
-                      className="rounded-md border border-mahiDark bg-mahiWhite px-2 py-1 text-sm disabled:opacity-50"
-                    >
-                      {ROLES.map((r) => (
-                        <option key={r} value={r}>{r}</option>
-                      ))}
-                    </select>
-                  </td>
-                  <td className={td}>
-                    <span className={u.activo ? "text-mahiDark" : "text-mahiRed"}>
-                      {u.activo ? "activo" : "desactivado"}
-                    </span>
-                    {u.cambioPendiente && <span className="ml-2 text-xs text-mahiDark/60">· cambio de contraseña pendiente</span>}
-                    {u.bloqueado && <span className="ml-2 text-xs text-mahiRed">· bloqueado</span>}
-                  </td>
-                  <td className={td}>
-                    <button onClick={() => restablecer(u)} className="mr-3 text-mahiBlue hover:underline">
-                      Restablecer contraseña
-                    </button>
-                    {!soyYo && (
-                      <button
-                        onClick={() => alternarActivo(u)}
-                        className={u.activo ? "text-mahiRed hover:underline" : "text-mahiBlue hover:underline"}
+      <div className={cx(card, "overflow-hidden")}>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[720px] text-left">
+            <thead className="border-b border-line bg-sunken/50">
+              <tr>
+                <th className={th}>Usuario</th>
+                <th className={th}>Rol</th>
+                <th className={th}>Estado</th>
+                <th className={cx(th, "text-right")}>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              {usuarios.map((u) => {
+                const soyYo = u.id === yoId;
+                return (
+                  <tr key={u.id} className={fila}>
+                    <td className={td}>
+                      <span className="font-medium">{u.username}</span>
+                      {soyYo && <span className="ml-2 text-xs text-ink/50">tú</span>}
+                    </td>
+                    <td className={td}>
+                      <select
+                        value={u.role}
+                        disabled={soyYo}
+                        onChange={(e) => cambiarRol(u, e.target.value)}
+                        aria-label={`Rol de ${u.username}`}
+                        className={cx(input, "w-auto min-w-[150px] py-1.5")}
                       >
-                        {u.activo ? "Desactivar" : "Activar"}
+                        {ROLES.map((r) => (
+                          <option key={r} value={r}>{r}</option>
+                        ))}
+                      </select>
+                    </td>
+                    <td className={td}>
+                      <div className="flex flex-wrap gap-1.5">
+                        <Pildora tono={u.activo ? "acento" : "peligro"}>{u.activo ? "Activo" : "Desactivado"}</Pildora>
+                        {u.cambioPendiente && <Pildora>Debe cambiar su contraseña</Pildora>}
+                        {u.bloqueado && <Pildora tono="peligro">Bloqueado</Pildora>}
+                      </div>
+                    </td>
+                    <td className={cx(td, "whitespace-nowrap text-right")}>
+                      <button onClick={() => restablecer(u)} className={btn.ghostAccent}>
+                        Restablecer contraseña
                       </button>
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+                      {!soyYo && (
+                        <button onClick={() => alternarActivo(u)} className={u.activo ? btn.ghostDanger : btn.ghostAccent}>
+                          {u.activo ? "Desactivar" : "Activar"}
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {nuevo && (
         <Modal titulo="Nuevo usuario" onClose={() => setNuevo(false)}>
           <form onSubmit={crear}>
-            <div className="flex flex-col gap-3">
-              <label className={estiloLabel}>
+            <div className="flex flex-col gap-4">
+              <label className={label}>
                 Usuario
-                <input name="username" required minLength={3} maxLength={40} className={estiloInput} />
+                <input name="username" required minLength={3} maxLength={40} className={input} />
               </label>
-              <label className={estiloLabel}>
+              <label className={label}>
                 Rol
-                <select name="role" defaultValue="lector" className={estiloInput}>
+                <select name="role" defaultValue="lector" className={input}>
                   {ROLES.map((r) => (
                     <option key={r} value={r}>{r}</option>
                   ))}
                 </select>
               </label>
-              <p className="font-mono text-[11px] text-mahiDark/60">
-                Se generará una contraseña temporal que verás una sola vez.
-              </p>
+              <p className="text-xs text-ink/55">Se generará una contraseña temporal que verás una sola vez.</p>
             </div>
-            {error && <p role="alert" className="mt-3 font-mono text-xs text-mahiRed">{error}</p>}
-            <BotonesModal onCancel={() => setNuevo(false)} guardando={guardando} />
+            {error && <p role="alert" className="mt-4 rounded-xl bg-danger/10 px-3.5 py-2.5 text-sm text-danger">{error}</p>}
+            <BotonesModal onCancel={() => setNuevo(false)} guardando={guardando} textoGuardar="Crear usuario" />
           </form>
         </Modal>
       )}
 
       {credencial && (
         <Modal titulo="Contraseña temporal" onClose={() => setCredencial(null)}>
-          <p className="mb-3 font-mono text-sm text-mahiDark">
-            Entrégasela a <strong>{credencial.username}</strong>. Se muestra una sola vez y deberá cambiarla al ingresar.
+          <p className="mb-4 text-sm text-ink/70">
+            Entrégasela a <strong className="text-ink">{credencial.username}</strong>. Se muestra una sola vez y deberá
+            cambiarla al ingresar.
           </p>
-          <div className="rounded-md bg-mahiLight p-3 text-center font-mono text-lg font-bold tracking-wider text-mahiDark select-all">
+          <div className="select-all rounded-xl bg-sunken px-4 py-4 text-center font-mono text-xl font-semibold tracking-wider text-ink">
             {credencial.password}
           </div>
-          <div className="mt-5 flex justify-end gap-3">
+          <div className="mt-6 flex justify-end gap-2">
             <button
               onClick={async () => {
                 try {
@@ -194,14 +190,11 @@ export default function UsuariosTable({ usuarios, yoId }: { usuarios: Usuario[];
                   setCopiado(false);
                 }
               }}
-              className="rounded-md px-4 py-2 font-mono text-sm text-mahiBlue hover:bg-mahiLight"
+              className={btn.secondary}
             >
-              {copiado ? "Copiado ✓" : "Copiar"}
+              {copiado ? "Copiada" : "Copiar"}
             </button>
-            <button
-              onClick={() => setCredencial(null)}
-              className="rounded-md bg-mahiBlue px-4 py-2 font-mono text-sm font-bold text-mahiWhite hover:bg-mahiDark"
-            >
+            <button onClick={() => setCredencial(null)} className={btn.primary}>
               Listo
             </button>
           </div>

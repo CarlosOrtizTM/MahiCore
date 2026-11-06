@@ -1,5 +1,7 @@
 import { notFound } from "next/navigation";
-import Navbar from "@/components/navbar";
+import Link from "next/link";
+import Pagina from "@/components/pagina";
+import { EstadoBadge, PageHeader, card, cx } from "@/components/ui";
 import { prisma } from "@/lib/db";
 import { requirePageSession } from "@/lib/guard";
 import PuertosTable from "./puertos-table";
@@ -49,33 +51,36 @@ export default async function EquipoDetallePage({ params }: { params: { id: stri
     return { id: p.id, numero: p.numero, tipo: p.tipo, vlan: p.vlan, etiqueta: p.etiqueta, destino };
   });
 
-  const dato = (k: string, v: string | null) => (
+  const dato = (k: string, v: string | null, mono = false) => (
     <div>
-      <p className="font-mono text-[11px] uppercase text-mahiDark/60">{k}</p>
-      <p className="font-mono text-sm text-mahiDark">{v || "—"}</p>
+      <dt className="text-xs text-ink/55">{k}</dt>
+      <dd className={cx("mt-1 text-sm text-ink", mono && "font-mono text-[13px]")}>{v || "—"}</dd>
     </div>
   );
 
   return (
-    <main className="min-h-screen bg-mahiLight">
-      <Navbar />
-      <div className="p-8">
-        <a href="/equipos" className="font-mono text-xs text-mahiBlue hover:underline">← Volver a equipos</a>
-        <h1 className="mb-6 mt-2 font-mono text-2xl font-bold uppercase text-mahiDark">{equipo.nombre}</h1>
-
-        <div className="mb-6 grid grid-cols-2 gap-4 rounded-md bg-mahiWhite p-6 shadow-lg shadow-mahiDark/30 md:grid-cols-4">
-          {dato("Tipo", equipo.tipo)}
-          {dato("Estado", equipo.estado)}
-          {dato("IP", equipo.direccionIp)}
-          {dato("DNS", equipo.dns)}
-          {dato("Sala", equipo.sala.nombre)}
-          {dato("Rack / U", equipo.rack ? `${equipo.rack.nombre}${equipo.uInicio ? ` · U${equipo.uInicio}` : ""}` : null)}
-          {dato("Marca / modelo", [equipo.marca, equipo.modelo].filter(Boolean).join(" ") || null)}
-          {dato("Responsable", equipo.responsable?.nombre ?? null)}
-        </div>
-
-        <PuertosTable puertos={puertos} otrosEquipos={otros} rol={session.user.role} />
+    <Pagina>
+      <Link href="/equipos" className="text-sm text-ink/60 hover:text-ink">
+        Volver a equipos
+      </Link>
+      <div className="mt-3">
+        <PageHeader titulo={equipo.nombre}>
+          <EstadoBadge estado={equipo.estado} />
+        </PageHeader>
       </div>
-    </main>
+
+      <dl className={cx(card, "mb-8 grid grid-cols-2 gap-x-6 gap-y-5 p-6 md:grid-cols-4")}>
+        {dato("Tipo", equipo.tipo)}
+        {dato("Dirección IP", equipo.direccionIp, true)}
+        {dato("Servidores DNS", equipo.dns, true)}
+        {dato("Sala", equipo.sala.nombre)}
+        {dato("Rack y unidad", equipo.rack ? `${equipo.rack.nombre}${equipo.uInicio ? `, U${equipo.uInicio}` : ""}` : null)}
+        {dato("Marca y modelo", [equipo.marca, equipo.modelo].filter(Boolean).join(" ") || null)}
+        {dato("Responsable", equipo.responsable?.nombre ?? null)}
+        {dato("Descripción", equipo.descripcion)}
+      </dl>
+
+      <PuertosTable puertos={puertos} otrosEquipos={otros} rol={session.user.role} />
+    </Pagina>
   );
 }

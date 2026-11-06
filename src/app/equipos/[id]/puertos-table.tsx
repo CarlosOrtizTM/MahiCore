@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import Modal, { BotonesModal, estiloInput, estiloLabel } from "@/components/modal";
+import Modal, { BotonesModal } from "@/components/modal";
+import { Pildora, btn, card, cx, fila, input, label, td, th } from "@/components/ui";
 
 type Rol = "lector" | "editor" | "administrador";
 type Destino = {
@@ -29,9 +31,7 @@ const MEDIOS = [
   { v: "fibra", t: "Fibra" },
   { v: "coaxial", t: "Coaxial" },
 ];
-
-const th = "px-4 py-3 font-mono text-xs uppercase text-mahiDark";
-const td = "px-4 py-2 font-mono text-sm";
+const NOMBRE_MEDIO: Record<string, string> = Object.fromEntries(MEDIOS.map((m) => [m.v, m.t]));
 
 export default function PuertosTable({
   puertos,
@@ -118,93 +118,95 @@ export default function PuertosTable({
     router.refresh();
   }
 
+  const conectados = puertos.filter((p) => p.destino).length;
+
   return (
     <>
-      <h2 className="mb-3 font-mono text-lg font-bold uppercase text-mahiDark">
-        Puertos ({puertos.length})
-      </h2>
-      <div className="overflow-x-auto rounded-md bg-mahiWhite p-6 shadow-lg shadow-mahiDark/30">
-        <table className="w-full text-left">
-          <thead className="border-b-2 border-mahiDark">
-            <tr>
-              <th className={th}>Puerto</th>
-              <th className={th}>Tipo</th>
-              <th className={th}>VLAN</th>
-              <th className={th}>Etiqueta</th>
-              <th className={th}>Conectado a</th>
-              {puedeEditar && <th className={th}>Acciones</th>}
-            </tr>
-          </thead>
-          <tbody>
-            {puertos.map((p) => (
-              <tr key={p.id} className="border-b border-mahiLight">
-                <td className={td}>{p.numero}</td>
-                <td className={td}>{p.tipo}</td>
-                <td className={td}>{p.vlan ?? "—"}</td>
-                <td className={td}>{p.etiqueta ?? "—"}</td>
-                <td className={td}>
-                  {p.destino ? (
-                    <span>
-                      <a href={`/equipos/${p.destino.equipoId}`} className="text-mahiBlue hover:underline">
-                        {p.destino.equipo}
-                      </a>{" "}
-                      · puerto {p.destino.puerto}
-                      {p.destino.etiquetaPuerto ? ` (${p.destino.etiquetaPuerto})` : ""} · {p.destino.medio}
-                      {p.destino.etiquetaCable ? ` · cable ${p.destino.etiquetaCable}` : ""}
-                    </span>
-                  ) : (
-                    <span className="text-mahiDark/50">Libre</span>
-                  )}
-                </td>
-                {puedeEditar && (
+      <div className="mb-4 flex items-end justify-between">
+        <h2 className="text-lg font-semibold tracking-tight text-ink">Puertos</h2>
+        <p className="text-sm text-ink/60">
+          {conectados} de {puertos.length} conectados
+        </p>
+      </div>
+
+      <div className={cx(card, "overflow-hidden")}>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[760px] text-left">
+            <thead className="border-b border-line bg-sunken/50">
+              <tr>
+                <th className={th}>Puerto</th>
+                <th className={th}>Tipo</th>
+                <th className={th}>VLAN</th>
+                <th className={th}>Etiqueta</th>
+                <th className={th}>Conectado a</th>
+                {puedeEditar && <th className={cx(th, "text-right")}>Acciones</th>}
+              </tr>
+            </thead>
+            <tbody>
+              {puertos.map((p) => (
+                <tr key={p.id} className={fila}>
+                  <td className={cx(td, "font-medium tabular-nums")}>{p.numero}</td>
+                  <td className={cx(td, "text-ink/70")}>{p.tipo}</td>
+                  <td className={cx(td, "tabular-nums text-ink/70")}>{p.vlan ?? "—"}</td>
+                  <td className={td}>{p.etiqueta ?? <span className="text-ink/40">—</span>}</td>
                   <td className={td}>
-                    <button
-                      className="mr-3 text-mahiBlue hover:underline"
-                      onClick={() => { setError(null); setEditando(p); }}
-                    >
-                      Etiqueta
-                    </button>
                     {p.destino ? (
-                      <button className="text-mahiRed hover:underline" onClick={() => desconectar(p)}>
-                        Desconectar
-                      </button>
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <Link href={`/equipos/${p.destino.equipoId}`} className="font-medium text-accentink hover:underline">
+                          {p.destino.equipo}
+                        </Link>
+                        <span className="text-ink/60">
+                          puerto {p.destino.puerto}
+                          {p.destino.etiquetaPuerto ? ` (${p.destino.etiquetaPuerto})` : ""}
+                        </span>
+                        <Pildora tono="acento">{NOMBRE_MEDIO[p.destino.medio] ?? p.destino.medio}</Pildora>
+                        {p.destino.etiquetaCable && <Pildora>Cable {p.destino.etiquetaCable}</Pildora>}
+                      </div>
                     ) : (
-                      <button
-                        className="text-mahiBlue hover:underline"
-                        onClick={() => { setError(null); setDestinoPuertos([]); setConectando(p); }}
-                      >
-                        Conectar
-                      </button>
+                      <Pildora>Libre</Pildora>
                     )}
                   </td>
-                )}
-              </tr>
-            ))}
-            {puertos.length === 0 && (
-              <tr>
-                <td colSpan={6} className={`${td} text-center text-mahiDark/60`}>
-                  Este equipo no tiene puertos.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+                  {puedeEditar && (
+                    <td className={cx(td, "whitespace-nowrap text-right")}>
+                      <button className={btn.ghost} onClick={() => { setError(null); setEditando(p); }}>
+                        Etiqueta
+                      </button>
+                      {p.destino ? (
+                        <button className={btn.ghostDanger} onClick={() => desconectar(p)}>
+                          Desconectar
+                        </button>
+                      ) : (
+                        <button
+                          className={btn.ghostAccent}
+                          onClick={() => { setError(null); setDestinoPuertos([]); setConectando(p); }}
+                        >
+                          Conectar
+                        </button>
+                      )}
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {puertos.length === 0 && <div className="px-5 py-12 text-center text-sm text-ink/55">Este equipo no tiene puertos.</div>}
       </div>
 
       {editando && (
         <Modal titulo={`Puerto ${editando.numero}`} onClose={() => setEditando(null)}>
           <form onSubmit={guardarPuerto}>
-            <div className="flex flex-col gap-3">
-              <label className={estiloLabel}>
-                Etiqueta (oficina o destino)
-                <input name="etiqueta" defaultValue={editando.etiqueta ?? ""} className={estiloInput} />
+            <div className="flex flex-col gap-4">
+              <label className={label}>
+                Etiqueta
+                <input name="etiqueta" defaultValue={editando.etiqueta ?? ""} placeholder="Oficina o destino" className={input} />
               </label>
-              <label className={estiloLabel}>
+              <label className={label}>
                 VLAN
-                <input name="vlan" type="number" min={1} max={4094} defaultValue={editando.vlan ?? ""} className={estiloInput} />
+                <input name="vlan" type="number" min={1} max={4094} defaultValue={editando.vlan ?? ""} className={input} />
               </label>
             </div>
-            {error && <p role="alert" className="mt-3 font-mono text-xs text-mahiRed">{error}</p>}
+            {error && <p role="alert" className="mt-4 rounded-xl bg-danger/10 px-3.5 py-2.5 text-sm text-danger">{error}</p>}
             <BotonesModal onCancel={() => setEditando(null)} guardando={guardando} />
           </form>
         </Modal>
@@ -213,49 +215,42 @@ export default function PuertosTable({
       {conectando && (
         <Modal titulo={`Conectar puerto ${conectando.numero}`} onClose={() => setConectando(null)}>
           <form onSubmit={conectar}>
-            <div className="flex flex-col gap-3">
-              <label className={estiloLabel}>
+            <div className="flex flex-col gap-4">
+              <label className={label}>
                 Equipo destino
-                <select
-                  required
-                  defaultValue=""
-                  onChange={(e) => elegirEquipoDestino(e.target.value)}
-                  className={estiloInput}
-                >
+                <select required defaultValue="" onChange={(e) => elegirEquipoDestino(e.target.value)} className={input}>
                   <option value="" disabled>Selecciona un equipo</option>
                   {otrosEquipos.map((o) => (
                     <option key={o.id} value={o.id}>{o.nombre} ({o.tipo})</option>
                   ))}
                 </select>
               </label>
-              <label className={estiloLabel}>
-                Puerto destino (solo libres)
-                <select name="puertoB" required defaultValue="" disabled={cargandoPuertos} className={estiloInput}>
-                  <option value="" disabled>
-                    {cargandoPuertos ? "Cargando..." : "Selecciona un puerto"}
-                  </option>
+              <label className={label}>
+                Puerto destino
+                <select name="puertoB" required defaultValue="" disabled={cargandoPuertos} className={input}>
+                  <option value="" disabled>{cargandoPuertos ? "Cargando..." : "Selecciona un puerto libre"}</option>
                   {destinoPuertos.filter((d) => d.libre).map((d) => (
                     <option key={d.id} value={d.id}>
-                      Puerto {d.numero}{d.etiqueta ? ` — ${d.etiqueta}` : ""}
+                      Puerto {d.numero}{d.etiqueta ? `, ${d.etiqueta}` : ""}
                     </option>
                   ))}
                 </select>
               </label>
-              <label className={estiloLabel}>
+              <label className={label}>
                 Medio
-                <select name="medio" defaultValue="utp_cat6" className={estiloInput}>
+                <select name="medio" defaultValue="utp_cat6" className={input}>
                   {MEDIOS.map((m) => (
                     <option key={m.v} value={m.v}>{m.t}</option>
                   ))}
                 </select>
               </label>
-              <label className={estiloLabel}>
-                Etiqueta del cable (opcional)
-                <input name="etiqueta" className={estiloInput} />
+              <label className={label}>
+                Etiqueta del cable
+                <input name="etiqueta" placeholder="Opcional" className={input} />
               </label>
             </div>
-            {error && <p role="alert" className="mt-3 font-mono text-xs text-mahiRed">{error}</p>}
-            <BotonesModal onCancel={() => setConectando(null)} guardando={guardando} />
+            {error && <p role="alert" className="mt-4 rounded-xl bg-danger/10 px-3.5 py-2.5 text-sm text-danger">{error}</p>}
+            <BotonesModal onCancel={() => setConectando(null)} guardando={guardando} textoGuardar="Conectar" />
           </form>
         </Modal>
       )}

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import { btn, input, label } from "@/components/ui";
 
 export default function LoginForm() {
   const router = useRouter();
@@ -37,45 +38,23 @@ export default function LoginForm() {
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <label htmlFor="username" className="text-xs font-mono uppercase text-mahiDark">
-          Usuario
-        </label>
-        <input
-          id="username"
-          name="username"
-          type="text"
-          autoComplete="username"
-          required
-          className="border rounded-md border-mahiDark bg-mahiWhite px-3 py-2 font-mono text-sm text-mahiDark outline-none focus:border-mahiBlue"
-        />
-      </div>
+      <label className={label}>
+        Usuario
+        <input name="username" type="text" autoComplete="username" required className={input} />
+      </label>
 
-      <div className="flex flex-col gap-1">
-        <label htmlFor="password" className="text-xs font-mono uppercase text-mahiDark">
-          Contraseña
-        </label>
-        <input
-          id="password"
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          required
-          className="border rounded-md inset-shadow-sm/50 border-mahiDark bg-mahiWhite px-3 py-2 font-mono text-sm text-mahiDark outline-none focus:border-mahiBlue"
-        />
-      </div>
+      <label className={label}>
+        Contraseña
+        <input name="password" type="password" autoComplete="current-password" required className={input} />
+      </label>
 
       {error && (
-        <p role="alert" className="font-mono text-xs text-mahiRed">
+        <p role="alert" className="rounded-xl bg-danger/10 px-3.5 py-2.5 text-sm text-danger">
           {error}
         </p>
       )}
 
-      <button
-        type="submit"
-        disabled={cargando}
-        className="mt-2 bg-mahiBlue px-4 py-2 text-sm font-bold text-mahiWhite rounded-md shadow-lg shadow-mahiBlue/30 hover:bg-mahiDark hover:shadow-mahiDark/30 disabled:opacity-60"
-      >
+      <button type="submit" disabled={cargando} className={`${btn.primary} mt-2 w-full py-3`}>
         {cargando ? "Verificando..." : "Ingresar"}
       </button>
     </form>

@@ -18,15 +18,21 @@ export const metadata: Metadata = {
   description: "Sistema de gestión de infraestructura de red",
 };
 
+// Aplica el tema guardado (o el del sistema) antes de pintar, para evitar el parpadeo.
+const temaInicial = `(function(){try{var t=localStorage.getItem('theme');var d=t?t==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;if(d)document.documentElement.classList.add('dark')}catch(e){}})()`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es">
+    <html lang="es" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: temaInicial }} />
+      </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} bg-canvas font-sans text-ink antialiased`}
       >
         {children}
       </body>

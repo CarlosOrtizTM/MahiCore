@@ -1,4 +1,4 @@
-import Navbar from "@/components/navbar";
+import Pagina from "@/components/pagina";
 import { prisma } from "@/lib/db";
 import { requirePageSession } from "@/lib/guard";
 import EquiposTable from "./equipos-table";
@@ -22,9 +22,7 @@ export default async function EquiposPage() {
     `${s.piso.sede.nombre} › Piso ${s.piso.numero} › ${s.nombre}`;
 
   return (
-    <main className="min-h-screen bg-mahiLight">
-      <Navbar />
-      <div className="p-8">
+    <Pagina>
         <EquiposTable
           rol={session.user.role}
           equipos={equipos.map((e) => ({
@@ -54,7 +52,6 @@ export default async function EquiposPage() {
           }))}
           responsables={responsables}
         />
-      </div>
-    </main>
+    </Pagina>
   );
 }

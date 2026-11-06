@@ -1,4 +1,4 @@
-import Navbar from "@/components/navbar";
+import Pagina from "@/components/pagina";
 import { prisma } from "@/lib/db";
 import { requirePageSession } from "@/lib/guard";
 import UbicacionesTree from "./ubicaciones-tree";
@@ -44,11 +44,8 @@ export default async function UbicacionesPage() {
   }));
 
   return (
-    <main className="min-h-screen bg-mahiLight">
-      <Navbar />
-      <div className="p-8">
-        <UbicacionesTree sedes={arbol} rol={session.user.role} />
-      </div>
-    </main>
+    <Pagina>
+      <UbicacionesTree sedes={arbol} rol={session.user.role} />
+    </Pagina>
   );
 }

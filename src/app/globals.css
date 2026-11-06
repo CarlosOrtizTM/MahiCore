@@ -2,19 +2,49 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Paleta corporativa: #FFFFFF, #F6F6F8, #15161A, #2F5AFE, #E11D48.
+   Los valores son tripletas RGB para poder usar modificadores de opacidad (bg-accent/10). */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --canvas: 246 246 248;
+  --surface: 255 255 255;
+  --sunken: 238 239 244;
+  --ink: 21 22 26;
+  --line: 226 228 235;
+  --accent: 47 90 254;
+  --accent-ink: 47 90 254;
+  --danger: 225 29 72;
+  --warn: 161 98 7;
+}
+
+.dark {
+  color-scheme: dark;
+  --canvas: 21 22 26;
+  --surface: 29 31 38;
+  --sunken: 38 40 49;
+  --ink: 246 246 248;
+  --line: 50 52 63;
+  --accent: 47 90 254;
+  --accent-ink: 128 154 255;
+  --danger: 251 113 133;
+  --warn: 250 204 21;
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  background: rgb(var(--canvas));
+  color: rgb(var(--ink));
+  font-feature-settings: "cv11", "ss01";
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
+::selection {
+  background: rgb(var(--accent) / 0.25);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

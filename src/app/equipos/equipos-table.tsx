@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import Modal, { BotonesModal, estiloInput, estiloLabel } from "@/components/modal";
+import Modal, { BotonesModal } from "@/components/modal";
+import { EstadoBadge, IconoMas, PageHeader, Vacio, btn, card, cx, fila, input, label, td, th } from "@/components/ui";
 
 type Rol = "lector" | "editor" | "administrador";
 type Equipo = {
@@ -28,9 +30,6 @@ type Opcion = { id: string; etiqueta: string };
 
 const TIPOS = ["switch", "router", "firewall", "camara", "access_point", "servidor", "patch_panel", "otro"];
 const ESTADOS = ["activo", "mantenimiento", "baja"];
-
-const th = "px-4 py-3 font-mono text-xs uppercase text-mahiDark";
-const td = "px-4 py-3 font-mono text-sm";
 
 export default function EquiposTable({
   equipos,
@@ -118,119 +117,105 @@ export default function EquiposTable({
 
   const ubicacionRack = (eq: Equipo) =>
     eq.rackNombre
-      ? `${eq.rackNombre}${eq.uInicio ? ` · U${eq.uInicio}${eq.alturaU > 1 ? `–U${eq.uInicio + eq.alturaU - 1}` : ""}` : ""}`
+      ? `${eq.rackNombre}${eq.uInicio ? `, U${eq.uInicio}${eq.alturaU > 1 ? `–U${eq.uInicio + eq.alturaU - 1}` : ""}` : ""}`
       : "—";
 
   return (
     <>
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="font-mono text-2xl font-bold uppercase text-mahiDark">Equipos</h1>
+      <PageHeader titulo="Equipos" descripcion="Switches, routers, patch panels y demás equipos de la red.">
         {puedeEditar && (
           <button
             onClick={() => abrir("crear")}
             disabled={salas.length === 0}
             title={salas.length === 0 ? "Primero crea una sala en Ubicaciones" : undefined}
-            className="rounded-md bg-mahiBlue px-4 py-2 font-mono text-sm font-bold text-mahiWhite shadow-lg shadow-mahiBlue/30 hover:bg-mahiDark disabled:opacity-50"
+            className={btn.primary}
           >
-            + Nuevo equipo
+            <IconoMas /> Nuevo equipo
           </button>
         )}
-      </div>
+      </PageHeader>
 
       {puedeEditar && salas.length === 0 && (
-        <p className="mb-4 font-mono text-xs text-mahiRed">
-          Para registrar equipos primero crea una sede, piso y sala en Ubicaciones.
+        <p className="mb-4 rounded-xl bg-warn/15 px-4 py-3 text-sm text-warn">
+          Para registrar equipos primero crea una sede, un piso y una sala en Ubicaciones.
         </p>
       )}
 
-      <div className="overflow-x-auto rounded-md bg-mahiWhite p-6 shadow-xl/30">
-        <table className="w-full text-left">
-          <thead className="border-b-2 border-mahiDark">
-            <tr>
-              <th className={th}>Nombre</th>
-              <th className={th}>Tipo</th>
-              <th className={th}>IP</th>
-              <th className={th}>Estado</th>
-              <th className={th}>Sala</th>
-              <th className={th}>Rack / U</th>
-              <th className={th}>Responsable</th>
-              <th className={th}>Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            {equipos.map((eq) => (
-              <tr key={eq.id} className="border-b border-mahiLight">
-                <td className={td}>
-                  <a href={`/equipos/${eq.id}`} className="text-mahiBlue hover:underline">{eq.nombre}</a>
-                </td>
-                <td className={td}>{eq.tipo}</td>
-                <td className={td}>{eq.direccionIp ?? "—"}</td>
-                <td className="px-4 py-3">
-                  <span
-                    className={`px-2 py-1 font-mono text-xs uppercase ${
-                      eq.estado === "activo"
-                        ? "bg-mahiBlue text-mahiWhite"
-                        : eq.estado === "mantenimiento"
-                          ? "bg-yellow-500 text-mahiDark"
-                          : "bg-mahiRed text-mahiWhite"
-                    }`}
-                  >
-                    {eq.estado}
-                  </span>
-                </td>
-                <td className={td}>{eq.salaNombre}</td>
-                <td className={td}>{ubicacionRack(eq)}</td>
-                <td className={td}>{eq.responsableNombre ?? "—"}</td>
-                <td className={td}>
-                  <a href={`/equipos/${eq.id}`} className="mr-3 text-mahiBlue hover:underline">Puertos</a>
-                  {puedeEditar && (
-                    <button onClick={() => abrir("editar", eq)} className="mr-3 text-mahiBlue hover:underline">
-                      Editar
-                    </button>
-                  )}
-                  {puedeBorrar && (
-                    <button onClick={() => eliminar(eq)} className="text-mahiRed hover:underline">
-                      Eliminar
-                    </button>
-                  )}
-                </td>
-              </tr>
-            ))}
-            {equipos.length === 0 && (
+      <div className={cx(card, "overflow-hidden")}>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[860px] text-left">
+            <thead className="border-b border-line bg-sunken/50">
               <tr>
-                <td colSpan={8} className={`${td} text-center text-mahiDark/60`}>
-                  No hay equipos registrados.
-                </td>
+                <th className={th}>Nombre</th>
+                <th className={th}>Tipo</th>
+                <th className={th}>IP</th>
+                <th className={th}>Estado</th>
+                <th className={th}>Sala</th>
+                <th className={th}>Rack y unidad</th>
+                <th className={th}>Responsable</th>
+                <th className={cx(th, "text-right")}>Acciones</th>
               </tr>
-            )}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {equipos.map((eq) => (
+                <tr key={eq.id} className={fila}>
+                  <td className={td}>
+                    <Link href={`/equipos/${eq.id}`} className="font-medium text-accentink hover:underline">
+                      {eq.nombre}
+                    </Link>
+                  </td>
+                  <td className={cx(td, "text-ink/70")}>{eq.tipo}</td>
+                  <td className={cx(td, "font-mono text-[13px] text-ink/70")}>{eq.direccionIp ?? "—"}</td>
+                  <td className={td}>
+                    <EstadoBadge estado={eq.estado} />
+                  </td>
+                  <td className={td}>{eq.salaNombre}</td>
+                  <td className={td}>{ubicacionRack(eq)}</td>
+                  <td className={cx(td, "text-ink/70")}>{eq.responsableNombre ?? "—"}</td>
+                  <td className={cx(td, "whitespace-nowrap text-right")}>
+                    <Link href={`/equipos/${eq.id}`} className={btn.ghostAccent}>
+                      Puertos
+                    </Link>
+                    {puedeEditar && (
+                      <button onClick={() => abrir("editar", eq)} className={btn.ghost}>
+                        Editar
+                      </button>
+                    )}
+                    {puedeBorrar && (
+                      <button onClick={() => eliminar(eq)} className={btn.ghostDanger}>
+                        Eliminar
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {equipos.length === 0 && <Vacio>Aún no hay equipos registrados.</Vacio>}
       </div>
 
       {modal && (
-        <Modal
-          titulo={modal.modo === "crear" ? "Nuevo equipo" : "Editar equipo"}
-          onClose={() => setModal(null)}
-        >
+        <Modal titulo={modal.modo === "crear" ? "Nuevo equipo" : "Editar equipo"} onClose={() => setModal(null)}>
           <form onSubmit={guardar}>
-            <div className="flex flex-col gap-3">
-              <label className={estiloLabel}>
+            <div className="flex flex-col gap-4">
+              <label className={label}>
                 Nombre
-                <input name="nombre" required defaultValue={modal.equipo?.nombre ?? ""} className={estiloInput} />
+                <input name="nombre" required defaultValue={modal.equipo?.nombre ?? ""} className={input} />
               </label>
 
               <div className="grid grid-cols-2 gap-3">
-                <label className={estiloLabel}>
+                <label className={label}>
                   Tipo
-                  <select name="tipo" defaultValue={modal.equipo?.tipo ?? "switch"} className={estiloInput}>
+                  <select name="tipo" defaultValue={modal.equipo?.tipo ?? "switch"} className={input}>
                     {TIPOS.map((t) => (
                       <option key={t} value={t}>{t}</option>
                     ))}
                   </select>
                 </label>
-                <label className={estiloLabel}>
+                <label className={label}>
                   Estado
-                  <select name="estado" defaultValue={modal.equipo?.estado ?? "activo"} className={estiloInput}>
+                  <select name="estado" defaultValue={modal.equipo?.estado ?? "activo"} className={input}>
                     {ESTADOS.map((s) => (
                       <option key={s} value={s}>{s}</option>
                     ))}
@@ -238,15 +223,10 @@ export default function EquiposTable({
                 </label>
               </div>
 
-              <label className={estiloLabel}>
+              <label className={label}>
                 Rack
-                <select
-                  name="rackId"
-                  value={rackSel}
-                  onChange={(e) => setRackSel(e.target.value)}
-                  className={estiloInput}
-                >
-                  <option value="">— Sin rack —</option>
+                <select name="rackId" value={rackSel} onChange={(e) => setRackSel(e.target.value)} className={input}>
+                  <option value="">Sin rack</option>
                   {racks.map((r) => (
                     <option key={r.id} value={r.id}>{r.etiqueta}</option>
                   ))}
@@ -254,9 +234,9 @@ export default function EquiposTable({
               </label>
 
               {!rackSel && (
-                <label className={estiloLabel}>
+                <label className={label}>
                   Sala
-                  <select name="salaId" required defaultValue={modal.equipo?.salaId ?? ""} className={estiloInput}>
+                  <select name="salaId" required defaultValue={modal.equipo?.salaId ?? ""} className={input}>
                     <option value="" disabled>Selecciona una sala</option>
                     {salas.map((s) => (
                       <option key={s.id} value={s.id}>{s.etiqueta}</option>
@@ -265,80 +245,71 @@ export default function EquiposTable({
                 </label>
               )}
 
-              <div className="grid grid-cols-2 gap-3">
-                <label className={estiloLabel}>
-                  U inicial
-                  <input
-                    name="uInicio"
-                    type="number"
-                    min={1}
-                    required={!!rackSel}
-                    disabled={!rackSel}
-                    defaultValue={modal.equipo?.uInicio ?? ""}
-                    className={`${estiloInput} disabled:bg-mahiLight disabled:opacity-60`}
-                  />
-                </label>
-                <label className={estiloLabel}>
-                  Altura (U)
-                  <input
-                    name="alturaU"
-                    type="number"
-                    min={1}
-                    required={!!rackSel}
-                    disabled={!rackSel}
-                    defaultValue={modal.equipo?.alturaU ?? 1}
-                    className={`${estiloInput} disabled:bg-mahiLight disabled:opacity-60`}
-                  />
-                </label>
+              <div>
+                <div className="grid grid-cols-2 gap-3">
+                  <label className={label}>
+                    Unidad U inicial
+                    <input
+                      name="uInicio"
+                      type="number"
+                      min={1}
+                      required={!!rackSel}
+                      disabled={!rackSel}
+                      defaultValue={modal.equipo?.uInicio ?? ""}
+                      className={input}
+                    />
+                  </label>
+                  <label className={label}>
+                    Altura en U
+                    <input
+                      name="alturaU"
+                      type="number"
+                      min={1}
+                      required={!!rackSel}
+                      disabled={!rackSel}
+                      defaultValue={modal.equipo?.alturaU ?? 1}
+                      className={input}
+                    />
+                  </label>
+                </div>
+                {!rackSel && <p className="mt-1.5 text-xs text-ink/55">Elige un rack para asignar unidades U.</p>}
               </div>
-              {!rackSel && (
-                <p className="-mt-2 font-mono text-[11px] text-mahiDark/60">
-                  Elige un rack para asignar unidades U.
-                </p>
-              )}
 
               <div className="grid grid-cols-2 gap-3">
-                <label className={estiloLabel}>
+                <label className={label}>
                   Dirección IP
-                  <input name="direccionIp" defaultValue={modal.equipo?.direccionIp ?? ""} placeholder="10.0.0.1" className={estiloInput} />
+                  <input name="direccionIp" defaultValue={modal.equipo?.direccionIp ?? ""} placeholder="10.0.0.1" className={cx(input, "font-mono")} />
                 </label>
-                <label className={estiloLabel}>
+                <label className={label}>
                   Servidores DNS
-                  <input name="dns" defaultValue={modal.equipo?.dns ?? ""} placeholder="8.8.8.8, 1.1.1.1" className={estiloInput} />
+                  <input name="dns" defaultValue={modal.equipo?.dns ?? ""} placeholder="8.8.8.8, 1.1.1.1" className={cx(input, "font-mono")} />
                 </label>
-                <label className={estiloLabel}>
+                <label className={label}>
                   Marca
-                  <input name="marca" defaultValue={modal.equipo?.marca ?? ""} className={estiloInput} />
+                  <input name="marca" defaultValue={modal.equipo?.marca ?? ""} className={input} />
                 </label>
-                <label className={estiloLabel}>
+                <label className={label}>
                   Modelo
-                  <input name="modelo" defaultValue={modal.equipo?.modelo ?? ""} className={estiloInput} />
+                  <input name="modelo" defaultValue={modal.equipo?.modelo ?? ""} className={input} />
                 </label>
               </div>
 
               {modal.modo === "crear" && (
-                <label className={estiloLabel}>
+                <label className={label}>
                   Cantidad de puertos
-                  <input
-                    name="cantidadPuertos"
-                    type="number"
-                    min={0}
-                    max={96}
-                    placeholder="Por defecto según el tipo"
-                    className={estiloInput}
-                  />
+                  <input name="cantidadPuertos" type="number" min={0} max={96} placeholder="Por defecto según el tipo" className={input} />
                 </label>
               )}
 
-              <label className={estiloLabel}>
+              <label className={label}>
                 Descripción
-                <input name="descripcion" defaultValue={modal.equipo?.descripcion ?? ""} className={estiloInput} />
+                <input name="descripcion" defaultValue={modal.equipo?.descripcion ?? ""} className={input} />
               </label>
 
-              <label className={estiloLabel}>
+              <label className={label}>
                 Responsable
-                <select name="responsableId" defaultValue={modal.equipo?.responsableId ?? ""} className={estiloInput}>
-                  <option value="">— Sin responsable —</option>
+                <select name="responsableId" defaultValue={modal.equipo?.responsableId ?? ""} className={input}>
+                  <option value="">Sin responsable</option>
                   {responsables.map((r) => (
                     <option key={r.id} value={r.id}>{r.nombre}</option>
                   ))}
@@ -346,7 +317,9 @@ export default function EquiposTable({
               </label>
             </div>
 
-            {error && <p role="alert" className="mt-3 font-mono text-xs text-mahiRed">{error}</p>}
+            {error && (
+              <p role="alert" className="mt-4 rounded-xl bg-danger/10 px-3.5 py-2.5 text-sm text-danger">{error}</p>
+            )}
             <BotonesModal onCancel={() => setModal(null)} guardando={guardando} />
           </form>
         </Modal>
