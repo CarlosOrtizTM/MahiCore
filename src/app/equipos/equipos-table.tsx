@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Modal, { BotonesModal } from "@/components/modal";
+import { EquipoIcono, TipoGlifo, etiquetaTipo } from "@/components/equipo-icono";
 import { EstadoBadge, IconoMas, PageHeader, Vacio, btn, card, cx, fila, input, label, td, th } from "@/components/ui";
 
 type Rol = "lector" | "editor" | "administrador";
@@ -160,11 +161,14 @@ export default function EquiposTable({
               {equipos.map((eq) => (
                 <tr key={eq.id} className={fila}>
                   <td className={td}>
-                    <Link href={`/equipos/${eq.id}`} className="font-medium text-accentink hover:underline">
-                      {eq.nombre}
-                    </Link>
+                    <div className="flex items-center gap-3">
+                      <EquipoIcono tipo={eq.tipo} className="h-9 w-9" />
+                      <Link href={`/equipos/${eq.id}`} className="font-medium text-accentink hover:underline">
+                        {eq.nombre}
+                      </Link>
+                    </div>
                   </td>
-                  <td className={cx(td, "text-ink/70")}>{eq.tipo}</td>
+                  <td className={cx(td, "text-ink/70")}>{etiquetaTipo(eq.tipo)}</td>
                   <td className={cx(td, "font-mono text-[13px] text-ink/70")}>{eq.direccionIp ?? "—"}</td>
                   <td className={td}>
                     <EstadoBadge estado={eq.estado} />
@@ -204,15 +208,28 @@ export default function EquiposTable({
                 <input name="nombre" required defaultValue={modal.equipo?.nombre ?? ""} className={input} />
               </label>
 
-              <div className="grid grid-cols-2 gap-3">
-                <label className={label}>
-                  Tipo
-                  <select name="tipo" defaultValue={modal.equipo?.tipo ?? "switch"} className={input}>
-                    {TIPOS.map((t) => (
-                      <option key={t} value={t}>{t}</option>
-                    ))}
-                  </select>
-                </label>
+              <fieldset>
+                <legend className="mb-1.5 text-sm font-medium text-ink">Tipo de equipo</legend>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  {TIPOS.map((t) => (
+                    <label key={t} className="cursor-pointer">
+                      <input
+                        type="radio"
+                        name="tipo"
+                        value={t}
+                        defaultChecked={(modal.equipo?.tipo ?? "switch") === t}
+                        className="peer sr-only"
+                      />
+                      <span className="flex flex-col items-center gap-1.5 rounded-xl border border-line px-2 py-3 text-xs text-ink/65 transition hover:bg-sunken peer-checked:border-accent peer-checked:bg-accent/10 peer-checked:text-accentink peer-focus-visible:ring-2 peer-focus-visible:ring-accent">
+                        <TipoGlifo tipo={t} className="h-6 w-6" />
+                        {etiquetaTipo(t)}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+
+              <div className="grid grid-cols-1 gap-3">
                 <label className={label}>
                   Estado
                   <select name="estado" defaultValue={modal.equipo?.estado ?? "activo"} className={input}>

@@ -40,6 +40,51 @@ body {
   background: rgb(var(--accent) / 0.25);
 }
 
+/* Entrada escalonada: <el className="reveal" style={{"--i": n}} /> */
+.reveal {
+  animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+/* Tarjeta interactiva: se eleva y ilumina el borde */
+.card-hover {
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.card-hover:hover {
+  transform: translateY(-3px);
+  border-color: rgb(var(--accent) / 0.4);
+  box-shadow: 0 20px 40px -20px rgb(var(--accent) / 0.4);
+}
+
+/* Fondo sutil: cuadrícula tenue + dos luces que flotan muy despacio */
+.fondo-vivo {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.fondo-vivo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgb(var(--ink) / 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--ink) / 0.045) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 75% 55% at 50% 0%, #000 25%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 55% at 50% 0%, #000 25%, transparent 75%);
+}
+.fondo-vivo .luz {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(90px);
+  opacity: 0.16;
+}
+.dark .fondo-vivo .luz {
+  opacity: 0.2;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

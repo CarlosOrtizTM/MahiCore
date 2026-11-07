@@ -42,10 +42,22 @@ const config: Config = {
           to: { opacity: "1", transform: "none" },
         },
         fade: { from: { opacity: "0" }, to: { opacity: "1" } },
+        rise: {
+          from: { opacity: "0", transform: "translateY(14px)" },
+          to: { opacity: "1", transform: "none" },
+        },
+        grow: { from: { transform: "scaleX(0)" }, to: { transform: "scaleX(1)" } },
+        flotar: {
+          "0%, 100%": { transform: "translate3d(0,0,0) scale(1)" },
+          "50%": { transform: "translate3d(40px,-30px,0) scale(1.12)" },
+        },
       },
       animation: {
         pop: "pop 160ms ease-out",
         fade: "fade 140ms ease-out",
+        rise: "rise 0.6s cubic-bezier(0.2,0.7,0.2,1) both",
+        grow: "grow 0.9s cubic-bezier(0.2,0.7,0.2,1) both",
+        flotar: "flotar 24s ease-in-out infinite",
       },
     },
   },

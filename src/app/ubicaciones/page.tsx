@@ -16,7 +16,15 @@ export default async function UbicacionesPage() {
         include: {
           salas: {
             orderBy: { nombre: "asc" },
-            include: { racks: { orderBy: { nombre: "asc" }, include: { _count: { select: { equipos: true } } } } },
+            include: {
+              racks: {
+                orderBy: { nombre: "asc" },
+                include: {
+                  _count: { select: { equipos: true } },
+                  equipos: { where: { uInicio: { not: null } }, select: { alturaU: true } },
+                },
+              },
+            },
           },
         },
       },
@@ -38,6 +46,7 @@ export default async function UbicacionesPage() {
           nombre: r.nombre,
           unidadesU: r.unidadesU,
           equipos: r._count.equipos,
+          usadasU: r.equipos.reduce((a, e) => a + e.alturaU, 0),
         })),
       })),
     })),

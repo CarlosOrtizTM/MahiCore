@@ -1,17 +1,20 @@
 // Piezas visuales compartidas (sin estado): clases y componentes simples.
+import { Icono, type NombreIcono } from "@/components/icons";
 
 export function cx(...partes: (string | false | null | undefined)[]) {
   return partes.filter(Boolean).join(" ");
 }
 
 const base =
-  "inline-flex items-center justify-center gap-2 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 font-medium transition duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:pointer-events-none disabled:opacity-50";
 
 export const btn = {
   primary: `${base} rounded-full bg-accent px-5 py-2.5 text-sm text-white hover:brightness-110 active:brightness-95`,
   secondary: `${base} rounded-full border border-line bg-surface px-5 py-2.5 text-sm text-ink hover:bg-sunken`,
   ghost: `${base} rounded-lg px-2.5 py-1.5 text-sm text-ink/70 hover:bg-sunken hover:text-ink`,
   ghostAccent: `${base} rounded-lg px-2.5 py-1.5 text-sm text-accentink hover:bg-accent/10`,
+  icon: `${base} h-8 w-8 rounded-lg text-ink/50 hover:bg-sunken hover:text-ink`,
+  iconDanger: `${base} h-8 w-8 rounded-lg text-ink/50 hover:bg-danger/10 hover:text-danger`,
   ghostDanger: `${base} rounded-lg px-2.5 py-1.5 text-sm text-danger hover:bg-danger/10`,
 };
 
@@ -23,20 +26,51 @@ export const th = "px-5 py-3 text-left text-xs font-medium text-ink/55";
 export const td = "px-5 py-3.5 text-sm text-ink";
 export const fila = "border-b border-line last:border-0 transition-colors hover:bg-sunken/60";
 
+const ICONO_TITULO: Record<string, NombreIcono> = {
+  Dashboard: "dashboard",
+  Equipos: "equipos",
+  Ubicaciones: "ubicaciones",
+  Responsables: "responsables",
+  Usuarios: "usuarios",
+};
+
+export function IconBadge({
+  nombre,
+  tono = "acento",
+  className = "",
+}: {
+  nombre: NombreIcono;
+  tono?: "acento" | "peligro" | "aviso" | "neutro";
+  className?: string;
+}) {
+  const t =
+    tono === "peligro" ? "bg-danger/10 text-danger" : tono === "aviso" ? "bg-warn/15 text-warn" : tono === "neutro" ? "bg-sunken text-ink/70" : "bg-accent/10 text-accentink";
+  return (
+    <span className={cx("grid h-10 w-10 shrink-0 place-items-center rounded-xl", t, className)}>
+      <Icono nombre={nombre} className="h-5 w-5" />
+    </span>
+  );
+}
+
 export function PageHeader({
   titulo,
   descripcion,
+  icono,
   children,
 }: {
   titulo: string;
   descripcion?: string;
+  icono?: React.ReactNode;
   children?: React.ReactNode;
 }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{titulo}</h1>
-        {descripcion && <p className="mt-1 text-sm text-ink/60">{descripcion}</p>}
+      <div className="flex items-center gap-4">
+        {icono ?? (ICONO_TITULO[titulo] && <IconBadge nombre={ICONO_TITULO[titulo]} className="h-12 w-12 rounded-2xl" />)}
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{titulo}</h1>
+          {descripcion && <p className="mt-1 text-sm text-ink/60">{descripcion}</p>}
+        </div>
       </div>
       {children && <div className="flex items-center gap-2">{children}</div>}
     </div>
@@ -66,7 +100,14 @@ export function Pildora({ children, tono = "neutro" }: { children: React.ReactNo
 }
 
 export function Vacio({ children }: { children: React.ReactNode }) {
-  return <div className="px-5 py-12 text-center text-sm text-ink/55">{children}</div>;
+  return (
+    <div className="flex flex-col items-center gap-3 px-5 py-14 text-center text-sm text-ink/55">
+      <span className="grid h-12 w-12 place-items-center rounded-2xl bg-sunken text-ink/45">
+        <Icono nombre="vacio" className="h-6 w-6" />
+      </span>
+      {children}
+    </div>
+  );
 }
 
 export function IconoMas({ className = "h-4 w-4" }: { className?: string }) {

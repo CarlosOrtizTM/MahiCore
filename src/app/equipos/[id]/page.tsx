@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { EquipoIcono, etiquetaTipo } from "@/components/equipo-icono";
 import Link from "next/link";
 import Pagina from "@/components/pagina";
 import { EstadoBadge, PageHeader, card, cx } from "@/components/ui";
@@ -64,13 +65,13 @@ export default async function EquipoDetallePage({ params }: { params: { id: stri
         Volver a equipos
       </Link>
       <div className="mt-3">
-        <PageHeader titulo={equipo.nombre}>
+        <PageHeader titulo={equipo.nombre} icono={<EquipoIcono tipo={equipo.tipo} className="h-12 w-12 rounded-2xl" />}>
           <EstadoBadge estado={equipo.estado} />
         </PageHeader>
       </div>
 
       <dl className={cx(card, "mb-8 grid grid-cols-2 gap-x-6 gap-y-5 p-6 md:grid-cols-4")}>
-        {dato("Tipo", equipo.tipo)}
+        {dato("Tipo", etiquetaTipo(equipo.tipo))}
         {dato("Dirección IP", equipo.direccionIp, true)}
         {dato("Servidores DNS", equipo.dns, true)}
         {dato("Sala", equipo.sala.nombre)}

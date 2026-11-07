@@ -14,7 +14,7 @@ export default function LoginPage() {
         <ThemeToggle />
       </div>
 
-      <div className="relative z-10 w-full max-w-sm rounded-3xl border border-line bg-surface/90 p-8 shadow-2xl backdrop-blur-xl">
+      <div className="relative z-10 w-full max-w-sm animate-rise rounded-3xl border border-line bg-surface/90 p-8 shadow-2xl backdrop-blur-xl">
         <Logo className="mx-auto mb-7 h-auto w-36" />
         <h1 className="text-center text-2xl font-semibold tracking-tight text-ink">Bienvenido</h1>
         <p className="mb-7 mt-1 text-center text-sm text-ink/60">Ingresa con tu usuario para gestionar la infraestructura.</p>
