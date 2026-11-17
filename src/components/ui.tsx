@@ -32,6 +32,7 @@ const ICONO_TITULO: Record<string, NombreIcono> = {
   Ubicaciones: "ubicaciones",
   Responsables: "responsables",
   Usuarios: "usuarios",
+  "Bóveda": "boveda",
 };
 
 export function IconBadge({

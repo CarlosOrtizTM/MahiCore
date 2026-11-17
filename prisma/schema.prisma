@@ -109,6 +109,7 @@ model Equipo {
   descripcion   String?
   configuracion Json?
   puertos       Puerto[]
+  cuentas       Cuenta[]
   creadoEn      DateTime     @default(now())
   actualizadoEn DateTime     @updatedAt
 }
@@ -147,9 +148,11 @@ model Cuenta {
   id                 String       @id @default(cuid())
   responsableId      String?
   responsable        Responsable? @relation(fields: [responsableId], references: [id], onDelete: SetNull)
+  equipoId           String?
+  equipo             Equipo?      @relation(fields: [equipoId], references: [id], onDelete: SetNull)
   servicio           String
   usuario            String
-  passwordReferencia String // cifrada (AES) o UUID de Vaultwarden
+  passwordReferencia String // cifrada con AES-256-GCM: "v1.<iv>.<tag>.<texto cifrado>" (base64)
   passwordEsBoveda   Boolean      @default(false)
   fechaVencimiento   DateTime?
   logs               AccesoLog[]

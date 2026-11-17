@@ -42,6 +42,9 @@ export default function RackViewer({
   equipos: EquipoRack[];
 }) {
   const oscuro = useOscuro();
+  useEffect(() => {
+    performance.mark("mahicore-rack-inicio");
+  }, []);
   const [vista, setVista] = useState<"3d" | "2d">("3d");
   const [seleccionId, setSeleccionId] = useState<string | null>(null);
   const sel = equipos.find((e) => e.id === seleccionId) ?? null;

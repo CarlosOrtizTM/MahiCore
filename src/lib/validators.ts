@@ -80,3 +80,24 @@ export const enlaceSchema = z.object({
   medio: z.nativeEnum(MedioEnlace),
   etiqueta: z.string().trim().max(120).nullish().transform((v) => v || null),
 });
+
+// ── Bóveda de credenciales ───────────────────────────────
+const fechaOpcional = z
+  .string()
+  .trim()
+  .nullish()
+  .transform((v) => v || null)
+  .refine((v) => v === null || !Number.isNaN(Date.parse(v)), "Fecha inválida")
+  .transform((v) => (v ? new Date(v) : null));
+
+export const cuentaSchema = z.object({
+  servicio: z.string().trim().min(2, "Indica el servicio o sistema").max(120),
+  usuario: z.string().trim().min(1, "Indica el usuario de la cuenta").max(160),
+  password: z.string().min(1, "Indica la contraseña").max(500),
+  equipoId: idOpcional,
+  responsableId: idOpcional,
+  fechaVencimiento: fechaOpcional,
+});
+
+// En la edición, la contraseña solo se envía si se quiere rotar.
+export const cuentaUpdateSchema = cuentaSchema.partial();

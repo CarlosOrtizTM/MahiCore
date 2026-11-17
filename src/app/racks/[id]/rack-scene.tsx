@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { Canvas, useThree } from "@react-three/fiber";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Html, OrbitControls } from "@react-three/drei";
 import { PMREMGenerator } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
@@ -41,6 +41,20 @@ function profundidad(tipo: string) {
   if (tipo === "camara" || tipo === "access_point") return 2;
   if (tipo === "firewall" || tipo === "router") return 5;
   return 5.5;
+}
+
+/** Mide cuánto tarda en dibujarse el primer cuadro 3D (indicador de la propuesta: < 3 s). */
+function MedidorRender() {
+  const hecho = useRef(false);
+  useFrame(() => {
+    if (hecho.current) return;
+    hecho.current = true;
+    const marca = performance.getEntriesByName("mahicore-rack-inicio").at(-1);
+    if (marca) {
+      console.info(`[MahiCore] Vista 3D lista en ${Math.round(performance.now() - marca.startTime)} ms`);
+    }
+  });
+  return null;
 }
 
 /** Iluminación de estudio generada en el navegador (sin descargar nada). */
@@ -193,6 +207,7 @@ export default function RackScene({
       camera={{ position: [20, unidades * 0.6, 32], fov: 40 }}
       onPointerMissed={() => onSelect(null)}
     >
+      <MedidorRender />
       <Entorno oscuro={oscuro} />
       <ambientLight intensity={0.25} />
       <directionalLight
