@@ -63,7 +63,7 @@ export async function validarUbicacion(
     return {
       ok: false,
       status: 409,
-      error: `Las unidades U${inicio}–U${fin} chocan con «${choque.nombre}» (U${oi}–U${oi + choque.alturaU - 1})`,
+      error: `${inicio === fin ? `La unidad U${inicio} choca` : `Las unidades U${inicio}–U${fin} chocan`} con «${choque.nombre}» (${choque.alturaU === 1 ? `U${oi}` : `U${oi}–U${oi + choque.alturaU - 1}`})`,
     };
   }
 

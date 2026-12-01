@@ -154,10 +154,10 @@ export default function UbicacionesTree({ sedes, rol }: { sedes: Sede[]; rol: Ro
           );
           const verMapa = mapas.has(sede.id) && !!sede.direccion;
           const chips = [
-            { n: sede.pisos.length, t: "pisos" },
-            { n: nSalas, t: "salas" },
-            { n: nRacks, t: "racks" },
-            { n: nEquipos, t: "equipos" },
+            { n: sede.pisos.length, t: sede.pisos.length === 1 ? "piso" : "pisos" },
+            { n: nSalas, t: nSalas === 1 ? "sala" : "salas" },
+            { n: nRacks, t: nRacks === 1 ? "rack" : "racks" },
+            { n: nEquipos, t: nEquipos === 1 ? "equipo" : "equipos" },
           ];
 
           return (

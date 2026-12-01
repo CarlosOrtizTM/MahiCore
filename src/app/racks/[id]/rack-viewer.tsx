@@ -42,10 +42,11 @@ export default function RackViewer({
   equipos: EquipoRack[];
 }) {
   const oscuro = useOscuro();
-  useEffect(() => {
-    performance.mark("mahicore-rack-inicio");
-  }, []);
   const [vista, setVista] = useState<"3d" | "2d">("3d");
+  // Marca de inicio para medir el tiempo hasta el primer fotograma (ver MedidorRender).
+  useEffect(() => {
+    if (vista === "3d") performance.mark("mahicore-rack-inicio");
+  }, [vista]);
   const [seleccionId, setSeleccionId] = useState<string | null>(null);
   const sel = equipos.find((e) => e.id === seleccionId) ?? null;
   const ocupadas = equipos.reduce((a, e) => a + e.alturaU, 0);
@@ -154,7 +155,7 @@ export default function RackViewer({
             <dl className="mt-4 flex flex-col gap-3.5 text-sm">
               <div>
                 <dt className="text-xs text-ink/55">Tipo</dt>
-                <dd className="mt-0.5 text-ink">{sel.tipo}</dd>
+                <dd className="mt-0.5 capitalize text-ink">{sel.tipo}</dd>
               </div>
               <div>
                 <dt className="text-xs text-ink/55">Estado</dt>

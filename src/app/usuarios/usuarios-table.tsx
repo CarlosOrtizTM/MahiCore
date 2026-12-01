@@ -115,6 +115,7 @@ export default function UsuariosTable({ usuarios, yoId }: { usuarios: Usuario[];
                         disabled={soyYo}
                         onChange={(e) => cambiarRol(u, e.target.value)}
                         aria-label={`Rol de ${u.username}`}
+                        title={soyYo ? "No puedes cambiar tu propio rol" : undefined}
                         className={cx(input, "w-auto min-w-[150px] py-1.5")}
                       >
                         {ROLES.map((r) => (
@@ -133,6 +134,9 @@ export default function UsuariosTable({ usuarios, yoId }: { usuarios: Usuario[];
                       <button onClick={() => restablecer(u)} className={btn.ghostAccent}>
                         Restablecer contraseña
                       </button>
+                      {soyYo && (
+                        <span className="ml-2 text-xs text-ink/50">No puedes cambiar tu propio rol ni desactivarte</span>
+                      )}
                       {!soyYo && (
                         <button onClick={() => alternarActivo(u)} className={u.activo ? btn.ghostDanger : btn.ghostAccent}>
                           {u.activo ? "Desactivar" : "Activar"}

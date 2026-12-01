@@ -1,0 +1,5 @@
+sede;direccion;piso;sala;rack;unidades_rack;equipo;tipo;estado;u_inicio;altura_u;ip;dns;marca;modelo;descripcion;puertos;responsable_email
+Sede Ejemplo;Calle 1 # 2-3, Bogotá;1;Sala de servidores;Rack-A;42;SW-CORE-01;switch;activo;40;1;10.0.0.2;sw-core-01.ejemplo.local;Cisco;Catalyst 2960;Switch de núcleo (ficticio);24;
+Sede Ejemplo;Calle 1 # 2-3, Bogotá;1;Sala de servidores;Rack-A;42;FW-01;firewall;activo;38;1;10.0.0.1;;Fortinet;FortiGate 60F;Firewall perimetral (ficticio);8;
+Sede Ejemplo;Calle 1 # 2-3, Bogotá;1;Sala de servidores;Rack-A;42;SRV-APP-01;servidor;mantenimiento;30;2;10.0.0.20;;Dell;PowerEdge R450;Servidor de aplicaciones (ficticio);;
+Sede Ejemplo;Calle 1 # 2-3, Bogotá;1;Oficina 101;;;CAM-ENTRADA;camara;activo;;;10.0.1.50;;Hikvision;DS-2CD;Cámara de la entrada (ficticia);;

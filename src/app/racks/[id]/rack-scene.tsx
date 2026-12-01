@@ -43,7 +43,31 @@ function profundidad(tipo: string) {
   return 5.5;
 }
 
-/** Mide cuánto tarda en dibujarse el primer cuadro 3D (indicador de la propuesta: < 3 s). */
+const FOV = 40;
+
+/**
+ * Cámara que deja el rack completo a la vista (alto = unidades + margen) y devuelve
+ * la posición inicial y la distancia máxima de zoom. 1 U = 1 unidad de la escena.
+ */
+function encuadrarRack(unidades: number) {
+  const alto = unidades + 6;
+  const distancia = (alto / 2 / Math.tan((FOV * Math.PI) / 360)) * 1.12;
+  const centroY = unidades / 2;
+  const dir = [20, 4, 32];
+  const norma = Math.hypot(dir[0], dir[1], dir[2]);
+  const posicion: [number, number, number] = [
+    (dir[0] / norma) * distancia,
+    centroY + (dir[1] / norma) * distancia,
+    (dir[2] / norma) * distancia,
+  ];
+  return { posicion, maxDistancia: Math.max(90, distancia * 1.6) };
+}
+
+/**
+ * Mide cuánto tarda en dibujarse el primer cuadro 3D desde que se abre la vista 3D
+ * (indicador de la propuesta: < 3 s). La marca de inicio la pone rack-viewer cada vez
+ * que se muestra la vista 3D, así la medida es la misma al volver desde la vista 2D.
+ */
 function MedidorRender() {
   const hecho = useRef(false);
   useFrame(() => {
@@ -51,7 +75,7 @@ function MedidorRender() {
     hecho.current = true;
     const marca = performance.getEntriesByName("mahicore-rack-inicio").at(-1);
     if (marca) {
-      console.info(`[MahiCore] Vista 3D lista en ${Math.round(performance.now() - marca.startTime)} ms`);
+      console.info(`[MahiCore] Vista 3D lista (primer fotograma) en ${Math.round(performance.now() - marca.startTime)} ms`);
     }
   });
   return null;
@@ -200,11 +224,12 @@ export default function RackScene({
   seleccionId: string | null;
   onSelect: (id: string | null) => void;
 }) {
+  const encuadre = encuadrarRack(unidades);
   return (
     <Canvas
       shadows
       dpr={[1, 2]}
-      camera={{ position: [20, unidades * 0.6, 32], fov: 40 }}
+      camera={{ position: encuadre.posicion, fov: FOV, near: 0.5, far: 600 }}
       onPointerMissed={() => onSelect(null)}
     >
       <MedidorRender />
@@ -236,7 +261,7 @@ export default function RackScene({
       <OrbitControls
         target={[0, unidades / 2, 0]}
         minDistance={15}
-        maxDistance={90}
+        maxDistance={encuadre.maxDistancia}
         maxPolarAngle={Math.PI / 2 - 0.02}
         enablePan
       />

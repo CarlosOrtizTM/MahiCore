@@ -1,0 +1,36 @@
+# MahiCore — producción. La base de datos NO publica ningún puerto: solo la app puede hablar con ella.
+#   docker compose --env-file .env.production -f docker-compose.prod.yml up -d --build
+name: mahicore
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: mahi_app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en .env.production}
+      POSTGRES_DB: mahicore
+    volumes:
+      - mahicore_pgdata_prod:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mahi_app -d mahicore"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://mahi_app:${POSTGRES_PASSWORD}@db:5432/mahicore?schema=public
+      NEXTAUTH_URL: ${NEXTAUTH_URL:?Falta NEXTAUTH_URL en .env.production}
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:?Falta NEXTAUTH_SECRET en .env.production}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:?Falta ENCRYPTION_KEY en .env.production}
+    ports:
+      - "${APP_BIND:-0.0.0.0}:${APP_PORT:-3000}:3000"
+
+volumes:
+  mahicore_pgdata_prod:

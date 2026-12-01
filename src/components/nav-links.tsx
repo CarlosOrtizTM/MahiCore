@@ -15,7 +15,7 @@ export default function NavLinks({ admin }: { admin: boolean }) {
     { href: "/ubicaciones", texto: "Ubicaciones", icono: "ubicaciones", tambien: ["/racks"] },
     { href: "/responsables", texto: "Responsables", icono: "responsables" },
     { href: "/boveda", texto: "Bóveda", icono: "boveda" },
-    ...(admin ? [{ href: "/usuarios", texto: "Usuarios", icono: "usuarios" }] : []),
+    ...(admin ? [{ href: "/usuarios", texto: "Usuarios", icono: "usuarios" as const }] : []),
   ];
 
   const activo = (e: Enlace) =>
